@@ -2123,7 +2123,8 @@ import Slider from '@mui/material/Slider';
 import Input from '@mui/material/Input';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
-
+import PptxGenJS from 'pptxgenjs';
+import DownloadIcon from '@mui/icons-material/Download';
 // Animation variants for different element types
 const elementVariants = {
   text: {
@@ -2929,6 +2930,107 @@ const CreativeSlides = () => {
     ]);
     setCurrentSlide(slides.length);
   };
+  
+const generatePowerPoint = async () => {
+  try {
+    const pptx = new PptxGenJS();
+    
+    // Set presentation properties
+    pptx.title = "Creative Slides Presentation";
+    pptx.author = "Creative Slides App";
+    pptx.company = "Your Company";
+    
+    // Set slide size (16:9 aspect ratio)
+    pptx.layout = 'LAYOUT_WIDE';
+    
+    // Create each slide
+    for (const slideData of slides) {
+      const slide = pptx.addSlide();
+      
+      // Set background (simplified - pptxgenjs doesn't support gradients directly)
+      if (slideData.backgroundColor.includes('gradient')) {
+        // Extract a solid color from the gradient as a fallback
+        const colorMatch = slideData.backgroundColor.match(/#[a-f0-9]{6}/i);
+        slide.background = { color: colorMatch ? colorMatch[0] : '#FFFFFF' };
+      } else {
+        slide.background = { color: slideData.backgroundColor };
+      }
+      
+      // Add elements to the slide
+      for (const element of slideData.elements) {
+        const xInch = (element.x / 800) * 10; // Convert pixels to inches (assuming 800px = 10 inches)
+        const yInch = (element.y / 450) * 5.625; // Convert pixels to inches (assuming 450px = 5.625 inches)
+        const wInch = (element.width / 800) * 10;
+        const hInch = (element.height / 450) * 5.625;
+        
+        if (element.type === 'text') {
+          slide.addText(element.content, {
+            x: xInch,
+            y: yInch,
+            w: wInch,
+            h: hInch,
+            fontSize: element.fontSize || 12,
+            bold: element.fontWeight === 'bold',
+            italic: element.fontStyle === 'italic',
+            underline: element.textDecoration === 'underline',
+            align: element.textAlign || 'left',
+            color: element.color || '#000000',
+            fontFace: element.fontFamily || 'Arial'
+          });
+        } else if (element.type === 'image') {
+          try {
+            slide.addImage({
+              path: element.content,
+              x: xInch,
+              y: yInch,
+              w: wInch,
+              h: hInch
+            });
+          } catch (error) {
+            console.warn("Could not add image:", error);
+          }
+        } else if (element.type === 'shape') {
+          let shapeType;
+          switch (element.shape) {
+            case 'circle': shapeType = pptx.ShapeType.ellipse; break;
+            case 'square': shapeType = pptx.ShapeType.rect; break;
+            case 'star': shapeType = pptx.ShapeType.star5; break;
+            default: shapeType = pptx.ShapeType.rect;
+          }
+          
+          slide.addShape(shapeType, {
+            x: xInch,
+            y: yInch,
+            w: wInch,
+            h: hInch,
+            fill: { color: element.backgroundColor || element.color || '#1976d2' },
+            line: { color: 'FFFFFF', transparency: 100 } // No border
+          });
+        }
+      }
+      
+      // Add slide title if available
+      if (slideData.title) {
+        slide.addText(slideData.title, {
+          x: 0.5,
+          y: 0.1,
+          w: 9,
+          h: 0.5,
+          fontSize: 18,
+          bold: true,
+          align: 'center'
+        });
+      }
+    }
+    
+    // Save the presentation
+    await pptx.writeFile({ fileName: `CreativeSlides-${Date.now()}.pptx` });
+    
+  } catch (error) {
+    console.error("Error generating PowerPoint:", error);
+    alert("Failed to generate PowerPoint. See console for details.");
+  }
+};
 
   const deleteSlide = (idx) => {
     if (slides.length === 1) return;
@@ -3162,6 +3264,14 @@ const CreativeSlides = () => {
           <Button variant="contained" startIcon={<TextIcon />} onClick={addTextElement}>
             Add Text
           </Button>
+          <Button 
+  variant="contained" 
+  startIcon={<DownloadIcon />} 
+  onClick={generatePowerPoint}
+  color="success"
+>
+  Export PPTX
+</Button>
           <Button variant="contained" startIcon={<ImageIcon />} onClick={addImageElement}>
             Add Image
           </Button>
