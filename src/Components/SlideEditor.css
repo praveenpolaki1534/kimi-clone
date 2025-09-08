@@ -1,0 +1,70 @@
+.slide-editor {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-canvas {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+
+.react-draggable {
+  border: 2px dashed transparent;
+  cursor: move;
+  border-radius: 4px;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.react-draggable:hover {
+  border-color: #2196f3;
+}
+
+.react-draggable.selected {
+  border: 2px solid #2196f3;
+  z-index: 10;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
+}
+
+/* Text editing styles */
+[contenteditable]:focus {
+  outline: 2px solid #2196f3;
+  border-radius: 4px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Animation for elements */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.react-draggable {
+  animation: fadeIn 0.3s ease;
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .slide-canvas {
+    width: 100% !important;
+    height: 300px !important;
+  }
+}
