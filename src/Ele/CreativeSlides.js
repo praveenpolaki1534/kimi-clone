@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { ReactSortable } from "react-sortablejs";
 import {
   Box,
@@ -56,36 +55,7 @@ import KeyboardArrowDownOutlinedIcon from "@mui/icons-material/KeyboardArrowDown
 import CircleOutlinedIcon from "@mui/icons-material/CircleOutlined";
 import CheckBoxOutlineBlankOutlinedIcon from "@mui/icons-material/CheckBoxOutlineBlankOutlined";
 import StarBorderPurple500OutlinedIcon from "@mui/icons-material/StarBorderPurple500Outlined";
-
-// Animation variants for different element types
-const elementVariants = {
-  text: {
-    hidden: { opacity: 0, y: 20, scale: 0.8 },
-    visible: { opacity: 1, y: 0, scale: 1 },
-    exit: { opacity: 0, y: -20, scale: 0.8 },
-  },
-  image: {
-    hidden: { opacity: 0, scale: 0, rotate: -10 },
-    visible: { opacity: 1, scale: 1, rotate: 0 },
-    exit: { opacity: 0, scale: 0, rotate: 10 },
-  },
-  shape: {
-    hidden: { opacity: 0, scale: 0 },
-    visible: { opacity: 1, scale: 1 },
-    exit: { opacity: 0, scale: 0 },
-  },
-  icon: {
-    hidden: { opacity: 0, y: -30, rotate: -180 },
-    visible: { opacity: 1, y: 0, rotate: 0 },
-    exit: { opacity: 0, y: 30, rotate: 180 },
-  },
-};
-
-const slideVariants = {
-  hidden: { opacity: 0, x: 100 },
-  visible: { opacity: 1, x: 0 },
-  exit: { opacity: 0, x: -100 },
-};
+import { motion, AnimatePresence } from "framer-motion";
 
 // Animated Element Component
 const AnimatedElement = ({
@@ -143,7 +113,6 @@ const AnimatedElement = ({
   return (
     <motion.div
       key={element.id}
-      variants={elementVariants[element.type] || elementVariants.text}
       initial="hidden"
       animate={isVisible ? "visible" : "hidden"}
       exit="exit"
@@ -333,9 +302,7 @@ const SlideThumbnail = ({ slide, selected, onClick, isAnimating }) => (
       {slide.title || `Slide ${slide.id}`}
     </Typography>
     {isAnimating && selected && (
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
+      <div
         style={{
           position: "absolute",
           top: "50%",
@@ -344,7 +311,7 @@ const SlideThumbnail = ({ slide, selected, onClick, isAnimating }) => (
         }}
       >
         <PlayIcon sx={{ color: "#1976d2", fontSize: 24 }} />
-      </motion.div>
+      </div>
     )}
   </Paper>
 );
@@ -363,7 +330,6 @@ const SlideEditor = ({
 
   return (
     <motion.div
-      variants={slideVariants}
       initial="hidden"
       animate="visible"
       exit="exit"
@@ -397,7 +363,6 @@ const SlideEditor = ({
             />
           ))}
         </AnimatePresence>
-
         {isAnimating && (
           <motion.div
             initial={{ opacity: 0 }}
@@ -653,73 +618,100 @@ const PropertiesPanel = ({ element, onUpdate }) => {
 
 const CreativeSlides = () => {
   const [slides, setSlides] = useState([
+{
+  "id": 1,
+  "title": "Global Makeup Industry Insights",
+  "subtitle": "Kimi AI",
+  "date": "2025/08/05",
+  "backgroundColor": "#ffffff", 
+  "textColor": "#0A2342", 
+  "elements": [
     {
-      id: 1,
-      title: "Global Makeup Industry Insights",
-      subtitle: "Kimi AI",
-      date: "2025/08/05",
-      backgroundColor: `url("https://kimi-img.moonshot.cn/pub/slides/slides_tmpl/image/25-09-02-14:58:41-d2r9b89e3tpg8rchv2q0.png")`,
-      textColor: "#ffffff",
-      elements: [
-        {
-          id: "title",
-          type: "text",
-          content: "Global Makeup Industry Insights",
-          x: 80,
-          y: 80,
-          width: 600,
-          height: 70,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#ffffff",
-          fontFamily: "Poppins, Arial",
-        },
-        {
-          id: "subtitle",
-          type: "text",
-          content: "Kimi AI",
-          x: 90,
-          y: 170,
-          width: 300,
-          height: 40,
-          fontSize: 24,
-          color: "#ffffff",
-          fontFamily: "Poppins, Arial",
-        },
-        {
-          id: "date",
-          type: "text",
-          content: "2025/08/05",
-          x: 90,
-          y: 220,
-          width: 300,
-          height: 32,
-          fontSize: 20,
-          color: "#ffffff",
-          fontFamily: "Poppins, Arial",
-        },
-        {
-          id: "rect1",
-          type: "shape",
-          shape: "rectangle",
-          x: 0,
-          y: 0,
-          width: "100%", // stretches end-to-end
-          height: 80, // adjust as needed
-          color: "transparent", // no border color
-          backgroundColor: "rgba(0, 0, 0, 0.5)", // semi-transparent black
-          style: {
-            backdropFilter: "blur(8px)", // blur effect
-            WebkitBackdropFilter: "blur(8px)", // Safari support
-          },
-        },
-      ],
+      "id": "headerBar",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": "100%",
+      "height": 80,
+      "backgroundColor": "#0A2342" 
     },
     {
-      id: 2,
-      title: "Contents",
-      backgroundColor:
-        "linear-gradient(120deg, #e0c3fc 0%, #f5f7fa 100%, #f9d29d 100%)",
+      "id": "title",
+      "type": "text",
+      "content": "Global Makeup Industry Insights",
+      "x": 100,
+      "y": 100,
+      "width": 700,
+      "height": 80,
+      "fontSize": 44,
+      "fontWeight": "bold",
+      "color": "#0A2342",
+      "fontFamily": "Poppins, Arial"
+    },
+    {
+      "id": "accentLine",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 100,
+      "y": 190,
+      "width": 150,
+      "height": 6,
+      "backgroundColor": "#E10600" 
+    },
+    {
+      "id": "subtitle",
+      "type": "text",
+      "content": "Kimi AI",
+      "x": 100,
+      "y": 220,
+      "width": 400,
+      "height": 40,
+      "fontSize": 24,
+      "color": "#0A2342",
+      "fontFamily": "Poppins, Arial"
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "content": "2025/08/05",
+      "x": 100,
+      "y": 270,
+      "width": 400,
+      "height": 32,
+      "fontSize": 20,
+      "color": "#E10600",
+      "fontFamily": "Poppins, Arial"
+    },
+    {
+      "id": "footerBar",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 0,
+      "y": "90%",
+      "width": "100%",
+      "height": 40,
+      "backgroundColor": "#0A2342"
+    },
+    {
+      "id": "footerText",
+      "type": "text",
+      "content": "Confidential Report – Kimi AI",
+      "x": 40,
+      "y": "91%",
+      "width": 500,
+      "height": 28,
+      "fontSize": 16,
+      "color": "#ffffff",
+      "fontFamily": "Poppins, Arial"
+    }
+  ]
+},
+{
+  id: 2,
+  title: "Contents",
+  backgroundColor:
+    "linear-gradient(120deg, #e0c3fc 0%, #f5f7fa 100%, #f9d29d 100%)",
       textColor: "#3a3a3a",
       elements: [
         {
@@ -1831,13 +1823,13 @@ const CreativeSlides = () => {
       icon: <TitleIcon />,
       hoverText: "Insert Text",
       function: () => {
-        setActiveEditorBtn(1), addTextElement();
+        setActiveEditorBtn(1); addTextElement();
       },
     },
     {
       icon: <StarBorderPurple500OutlinedIcon />,
       function: () => {
-        setActiveEditorBtn(0), addIconElement();
+        setActiveEditorBtn(0); addIconElement();
       },
       hoverText: "Insert star",
     },
@@ -1846,21 +1838,21 @@ const CreativeSlides = () => {
       icon: <CircleOutlinedIcon />,
       hoverText: "Insert circle",
       function: () => {
-        setActiveEditorBtn(2), addShapeElement("circle");
+        setActiveEditorBtn(2); addShapeElement("circle");
       },
     },
     {
       icon: <CheckBoxOutlineBlankOutlinedIcon />,
       hoverText: "Insert Square",
       function: () => {
-        setActiveEditorBtn(3), addShapeElement("square");
+        setActiveEditorBtn(3); addShapeElement("square");
       },
     },
     {
       icon: <InterestsIcon />,
       hoverText: "Insert Icon",
       function: () => {
-        setActiveEditorBtn(4), addIconElement();
+        setActiveEditorBtn(4); addIconElement();
       },
     },
     {
@@ -2215,8 +2207,7 @@ const CreativeSlides = () => {
           sx={{
             display: "flex",
             gap: 2,
-            alignItems: "center",
-            mt: 2,
+            mb: 2,
             flexWrap: "wrap",
             justifyContent: "center",
           }} 
