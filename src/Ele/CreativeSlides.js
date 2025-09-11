@@ -1,20 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ReactSortable } from "react-sortablejs";
-import {
-  Box,
-  Drawer,
-  IconButton,
-  Typography,
-  Button,
-  Paper,
-  Fab,
-  Tooltip,
-  Divider,
-  TextField,
-  Chip,
-  Switch,
-  FormControlLabel,
-} from "@mui/material";
+import sendToScrom from "../Components/sendToScrom"
+import {data} from "../Components/jsonData"
 import {
   Add as AddIcon,
   Delete as DeleteIcon,
@@ -39,10 +26,6 @@ import FormatAlignRightIcon from "@mui/icons-material/FormatAlignRight";
 import LayersIcon from "@mui/icons-material/Layers";
 import LockIcon from "@mui/icons-material/Lock";
 import LockOpenIcon from "@mui/icons-material/LockOpen";
-import Slider from "@mui/material/Slider";
-import Input from "@mui/material/Input";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
 import PptxGenJS from "pptxgenjs";
 import DownloadIcon from "@mui/icons-material/Download";
 import BackHandIcon from "@mui/icons-material/BackHand";
@@ -56,6 +39,9 @@ import CircleOutlinedIcon from "@mui/icons-material/CircleOutlined";
 import CheckBoxOutlineBlankOutlinedIcon from "@mui/icons-material/CheckBoxOutlineBlankOutlined";
 import StarBorderPurple500OutlinedIcon from "@mui/icons-material/StarBorderPurple500Outlined";
 import { motion, AnimatePresence } from "framer-motion";
+
+import UndoIcon from '@mui/icons-material/Undo';
+
 
 // Animated Element Component
 const AnimatedElement = ({
@@ -152,17 +138,12 @@ const AnimatedElement = ({
     >
       {element.type === "text" ? (
         editingId === element.id ? (
-          <TextField
+          <input
             value={element.content}
             onChange={(e) =>
               onUpdateElement({ ...element, content: e.target.value })
             }
-            variant="standard"
-            multiline
-            fullWidth
-            autoFocus
-            onBlur={() => setEditingId(null)}
-            sx={{
+            style={{
               width: "100%",
               height: "100%",
               fontSize: element.fontSize || 16,
@@ -176,8 +157,8 @@ const AnimatedElement = ({
             }}
           />
         ) : (
-          <Box
-            sx={{
+          <div
+            style={{
               width: "100%",
               height: "100%",
               fontSize: element.fontSize || 16,
@@ -191,19 +172,19 @@ const AnimatedElement = ({
               display: "flex",
               alignItems: "center",
               justifyContent: "flex-start",
-              px: 1,
+              padding: "0 8px",
               cursor: "text",
             }}
           >
             {element.content}
-          </Box>
+          </div>
         )
       ) : element.type === "image" ? (
-        <Box
+        <div
           component="img"
           src={element.content}
           alt=""
-          sx={{
+          style={{
             width: "100%",
             height: "100%",
             objectFit: "cover",
@@ -213,14 +194,14 @@ const AnimatedElement = ({
       ) : element.type === "icon" ? (
         element.icon === "star" ? (
           <StarIcon
-            sx={{
+            style={{
               fontSize: element.width / 2,
               color: element.color || "#1976d2",
             }}
           />
         ) : element.icon === "photo" ? (
           <InsertPhotoIcon
-            sx={{
+            style={{
               fontSize: element.width / 2,
               color: element.color || "#1976d2",
             }}
@@ -229,21 +210,21 @@ const AnimatedElement = ({
       ) : element.type === "shape" ? (
         element.shape === "circle" ? (
           <CircleIcon
-            sx={{
+            style={{
               fontSize: element.width / 2,
               color: element.color || element.backgroundColor || "#1976d2",
             }}
           />
         ) : element.shape === "square" ? (
           <SquareIcon
-            sx={{
+            style={{
               fontSize: element.width / 2,
               color: element.color || element.backgroundColor || "#1976d2",
             }}
           />
         ) : element.shape === "star" ? (
           <StarIcon
-            sx={{
+            style={{
               fontSize: element.width / 2,
               color: element.color || element.backgroundColor || "#f25c3a",
             }}
@@ -252,9 +233,9 @@ const AnimatedElement = ({
       ) : null}
 
       {selectedElementId === element.id && !element.locked && (
-        <Box
+        <div
           className="resize-handle"
-          sx={{
+          style={{
             position: "absolute",
             right: -8,
             bottom: -8,
@@ -275,45 +256,54 @@ const AnimatedElement = ({
 
 // Thumbnail rendering for slides
 const SlideThumbnail = ({ slide, selected, onClick, isAnimating }) => (
-  <Paper
-    elevation={selected ? 4 : 1}
-    sx={{
-      mb: 2,
-      cursor: "pointer",
-      border: selected ? "2px solid #1976d2" : "1px solid #e0e0e0",
-      background: slide.backgroundColor,
-      width: 120,
-      height: 70,
-      position: "relative",
-      overflow: "hidden",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      opacity: isAnimating && selected ? 0.7 : 1,
-      transform: isAnimating && selected ? "scale(1.05)" : "scale(1)",
-      transition: "all 0.3s ease",
+<div
+  onClick={onClick}
+  style={{
+    marginBottom: "16px", // mb: 2 (MUI spacing = 8px * 2)
+    cursor: "pointer",
+    border: selected ? "2px solid #1976d2" : "1px solid #e0e0e0",
+    background: slide.backgroundColor,
+    width: "120px",
+    height: "70px",
+    position: "relative",
+    overflow: "hidden",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    opacity: isAnimating && selected ? 0.7 : 1,
+    transform: isAnimating && selected ? "scale(1.05)" : "scale(1)",
+    transition: "all 0.3s ease",
+    boxShadow: selected
+      ? "0px 4px 20px rgba(0, 0, 0, 0.2)" // elevation=4
+      : "0px 1px 3px rgba(0, 0, 0, 0.12)", // elevation=1
+  }}
+>
+  <span
+    style={{
+      color: "#fff",
+      position: "absolute",
+      top: "4px",
+      left: "8px",
+      fontSize: "0.75rem", // Typography variant="caption"
     }}
-    onClick={onClick}
   >
-    <Typography
-      variant="caption"
-      sx={{ color: "#fff", position: "absolute", top: 4, left: 8 }}
+    {slide.title || `Slide ${slide.id}`}
+  </span>
+
+  {isAnimating && selected && (
+    <div
+      style={{
+        position: "absolute",
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%)",
+      }}
     >
-      {slide.title || `Slide ${slide.id}`}
-    </Typography>
-    {isAnimating && selected && (
-      <div
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-        }}
-      >
-        <PlayIcon sx={{ color: "#1976d2", fontSize: 24 }} />
-      </div>
-    )}
-  </Paper>
+      <PlayIcon style={{ color: "#1976d2", fontSize: "24px" }} />
+    </div>
+  )}
+</div>
+
 );
 
 // Main slide editing area
@@ -335,16 +325,16 @@ const SlideEditor = ({
       exit="exit"
       transition={{ duration: 0.5, ease: "easeInOut" }}
     >
-      <Paper
+      <div
+        id={`slide-thumb`}
         ref={containerRef}
-        elevation={3}
-        sx={{
+        style={{
           width: 800,
           height: 450,
           background: slide.backgroundColor,
           position: "relative",
           overflow: "hidden",
-          mx: "auto",
+          margin: "0 auto",
         }}
         onClick={() => setSelectedElementId(null)}
       >
@@ -382,7 +372,7 @@ const SlideEditor = ({
             Building slide...
           </motion.div>
         )}
-      </Paper>
+      </div>
     </motion.div>
   );
 };
@@ -415,31 +405,43 @@ const FloatingToolbar = ({ element, onUpdate, onDelete, onLayer, onLock }) => {
       {/* Font controls for text */}
       {element.type === "text" && (
         <>
-          <IconButton
+          <button
             onClick={() =>
               onUpdate({
                 ...element,
                 fontWeight: element.fontWeight === "bold" ? "normal" : "bold",
               })
             }
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: 0,
+            }}
           >
             <FormatBoldIcon
               color={element.fontWeight === "bold" ? "primary" : "inherit"}
             />
-          </IconButton>
-          <IconButton
+          </button>
+          <button
             onClick={() =>
               onUpdate({
                 ...element,
                 fontStyle: element.fontStyle === "italic" ? "normal" : "italic",
               })
             }
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: 0,
+            }}
           >
             <FormatItalicIcon
               color={element.fontStyle === "italic" ? "primary" : "inherit"}
             />
-          </IconButton>
-          <IconButton
+          </button>
+          <button
             onClick={() =>
               onUpdate({
                 ...element,
@@ -447,51 +449,78 @@ const FloatingToolbar = ({ element, onUpdate, onDelete, onLayer, onLock }) => {
                   element.textDecoration === "underline" ? "none" : "underline",
               })
             }
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: 0,
+            }}
           >
             <FormatUnderlinedIcon
               color={
                 element.textDecoration === "underline" ? "primary" : "inherit"
               }
             />
-          </IconButton>
-          <IconButton
+          </button>
+          <button
             onClick={() => onUpdate({ ...element, textAlign: "left" })}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: 0,
+            }}
           >
             <FormatAlignLeftIcon
               color={element.textAlign === "left" ? "primary" : "inherit"}
             />
-          </IconButton>
-          <IconButton
+          </button>
+          <button
             onClick={() => onUpdate({ ...element, textAlign: "center" })}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: 0,
+            }}
           >
             <FormatAlignCenterIcon
               color={element.textAlign === "center" ? "primary" : "inherit"}
             />
-          </IconButton>
-          <IconButton
+          </button>
+          <button
             onClick={() => onUpdate({ ...element, textAlign: "right" })}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: 0,
+            }}
           >
             <FormatAlignRightIcon
               color={element.textAlign === "right" ? "primary" : "inherit"}
             />
-          </IconButton>
+          </button>
         </>
       )}
       {/* Layer controls */}
-      <IconButton onClick={() => onLayer("forward")}>
+      <button onClick={() => onLayer("forward")} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
         <LayersIcon />
-      </IconButton>
-      <IconButton onClick={() => onLayer("backward")}>
+      </button>
+      <button onClick={() => onLayer("backward")} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
         <LayersIcon sx={{ transform: "rotate(180deg)" }} />
-      </IconButton>
+      </button>
       {/* Lock/unlock */}
-      <IconButton onClick={() => onLock(element.id)}>
+      <button onClick={() => onLock(element.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
         {element.locked ? <LockIcon color="primary" /> : <LockOpenIcon />}
-      </IconButton>
+      </button>
       {/* Delete */}
-      <IconButton onClick={() => onDelete(element.id)}>
+      <button onClick={() => onDelete(element.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
         <DeleteIcon color="error" />
-      </IconButton>
+      </button>
+      <button onClick={() => convertToHtml()} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+        <UndoIcon />
+        </button>
     </motion.div>
   );
 };
@@ -505,1054 +534,187 @@ const PropertiesPanel = ({ element, onUpdate }) => {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 300 }}
     >
-      <Paper
-        elevation={3}
-        sx={{
+      <div
+        style={{
           width: 280,
-          p: 2,
+          padding: "16px",
           position: "absolute",
           right: 24,
           top: 80,
           zIndex: 1000,
+          background: "#fff",
+          borderRadius: "8px",
+          boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
         }}
       >
-        <Typography variant="h6" gutterBottom>
+        <div style={{ fontSize: "1.25rem", marginBottom: "16px" }}>
           Properties
-        </Typography>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <Input
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <input
             type="text"
             value={element.content || ""}
             onChange={(e) => onUpdate({ ...element, content: e.target.value })}
             placeholder="Text/Label"
             disabled={element.type !== "text"}
+            style={{
+              width: "100%",
+              padding: "8px",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+              fontSize: "0.875rem",
+            }}
           />
-          <Box sx={{ display: "flex", gap: 1 }}>
-            <Input
+          <div style={{ display: "flex", gap: "8px" }}>
+            <input
               type="number"
               value={element.x}
               onChange={(e) =>
                 onUpdate({ ...element, x: parseInt(e.target.value) })
               }
               placeholder="X"
-              sx={{ width: 80 }}
+              style={{
+                width: "80px",
+                padding: "8px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                fontSize: "0.875rem",
+              }}
             />
-            <Input
+            <input
               type="number"
               value={element.y}
               onChange={(e) =>
                 onUpdate({ ...element, y: parseInt(e.target.value) })
               }
               placeholder="Y"
-              sx={{ width: 80 }}
+              style={{
+                width: "80px",
+                padding: "8px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                fontSize: "0.875rem",
+              }}
             />
-          </Box>
-          <Box sx={{ display: "flex", gap: 1 }}>
-            <Input
+          </div>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <input
               type="number"
               value={element.width}
               onChange={(e) =>
                 onUpdate({ ...element, width: parseInt(e.target.value) })
               }
               placeholder="Width"
-              sx={{ width: 80 }}
+              style={{
+                width: "80px",
+                padding: "8px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                fontSize: "0.875rem",
+              }}
             />
-            <Input
+            <input
               type="number"
               value={element.height}
               onChange={(e) =>
                 onUpdate({ ...element, height: parseInt(e.target.value) })
               }
               placeholder="Height"
-              sx={{ width: 80 }}
+              style={{
+                width: "80px",
+                padding: "8px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                fontSize: "0.875rem",
+              }}
             />
-          </Box>
+          </div>
           {element.type === "text" && (
             <>
-              <Select
+              <select
                 value={element.fontFamily || "Arial"}
                 onChange={(e) =>
                   onUpdate({ ...element, fontFamily: e.target.value })
                 }
-                sx={{ width: "100%" }}
+                style={{
+                  width: "100%",
+                  padding: "8px",
+                  borderRadius: "4px",
+                  border: "1px solid #ccc",
+                  fontSize: "0.875rem",
+                }}
               >
-                <MenuItem value="Arial">Arial</MenuItem>
-                <MenuItem value="Poppins">Poppins</MenuItem>
-                <MenuItem value="Source Han Sans">Source Han Sans</MenuItem>
-                <MenuItem value="Impact">Impact</MenuItem>
-              </Select>
-              <Slider
-                value={element.fontSize || 16}
+                <option value="Arial">Arial</option>
+                <option value="Poppins">Poppins</option>
+                <option value="Source Han Sans">Source Han Sans</option>
+                <option value="Impact">Impact</option>
+              </select>
+              <input
+                type="range"
                 min={8}
                 max={96}
                 step={1}
+                value={element.fontSize || 16}
                 onChange={(_, v) => onUpdate({ ...element, fontSize: v })}
-                valueLabelDisplay="auto"
-                sx={{ width: "100%" }}
+                style={{
+                  width: "100%",
+                  cursor: "pointer",
+                  marginTop: "8px",
+                }}
               />
-              <Input
+              <input
                 type="color"
                 value={element.color || "#000000"}
                 onChange={(e) =>
                   onUpdate({ ...element, color: e.target.value })
                 }
-                sx={{ width: "100%" }}
+                style={{
+                  width: "100%",
+                  padding: "8px",
+                  borderRadius: "4px",
+                  border: "1px solid #ccc",
+                  fontSize: "0.875rem",
+                  marginTop: "8px",
+                }}
               />
             </>
           )}
           {element.type === "shape" && (
-            <Input
+            <input
               type="color"
               value={element.backgroundColor || "#f25c3a"}
               onChange={(e) =>
                 onUpdate({ ...element, backgroundColor: e.target.value })
               }
-              sx={{ width: "100%" }}
+              style={{
+                width: "100%",
+                padding: "8px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                fontSize: "0.875rem",
+              }}
             />
           )}
-        </Box>
-      </Paper>
+        </div>
+      </div>
     </motion.div>
   );
 };
+  const convertToHtml = () => {
 
+  const div = document.getElementById("slide-thumb");
+  const html5 = div.outerHTML;
+  const htmlDoc = sendToScrom(html5);
+
+  // Serialize back into a proper HTML file
+  const blob = new Blob([htmlDoc.documentElement.outerHTML], { type: "text/html" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "scorm.html";
+  link.click();
+  };
 const CreativeSlides = () => {
-  const [slides, setSlides] = useState([
-{
-  "id": 1,
-  "title": "Global Makeup Industry Insights",
-  "subtitle": "Kimi AI",
-  "date": "2025/08/05",
-  "backgroundColor": "#ffffff", 
-  "textColor": "#0A2342", 
-  "elements": [
-    {
-      "id": "headerBar",
-      "type": "shape",
-      "shape": "rectangle",
-      "x": 0,
-      "y": 0,
-      "width": "100%",
-      "height": 80,
-      "backgroundColor": "#0A2342" 
-    },
-    {
-      "id": "title",
-      "type": "text",
-      "content": "Global Makeup Industry Insights",
-      "x": 100,
-      "y": 100,
-      "width": 700,
-      "height": 80,
-      "fontSize": 44,
-      "fontWeight": "bold",
-      "color": "#0A2342",
-      "fontFamily": "Poppins, Arial"
-    },
-    {
-      "id": "accentLine",
-      "type": "shape",
-      "shape": "rectangle",
-      "x": 100,
-      "y": 190,
-      "width": 150,
-      "height": 6,
-      "backgroundColor": "#E10600" 
-    },
-    {
-      "id": "subtitle",
-      "type": "text",
-      "content": "Kimi AI",
-      "x": 100,
-      "y": 220,
-      "width": 400,
-      "height": 40,
-      "fontSize": 24,
-      "color": "#0A2342",
-      "fontFamily": "Poppins, Arial"
-    },
-    {
-      "id": "date",
-      "type": "text",
-      "content": "2025/08/05",
-      "x": 100,
-      "y": 270,
-      "width": 400,
-      "height": 32,
-      "fontSize": 20,
-      "color": "#E10600",
-      "fontFamily": "Poppins, Arial"
-    },
-    {
-      "id": "footerBar",
-      "type": "shape",
-      "shape": "rectangle",
-      "x": 0,
-      "y": "90%",
-      "width": "100%",
-      "height": 40,
-      "backgroundColor": "#0A2342"
-    },
-    {
-      "id": "footerText",
-      "type": "text",
-      "content": "Confidential Report – Kimi AI",
-      "x": 40,
-      "y": "91%",
-      "width": 500,
-      "height": 28,
-      "fontSize": 16,
-      "color": "#ffffff",
-      "fontFamily": "Poppins, Arial"
-    }
-  ]
-},
-{
-  id: 2,
-  title: "Contents",
-  backgroundColor:
-    "linear-gradient(120deg, #e0c3fc 0%, #f5f7fa 100%, #f9d29d 100%)",
-      textColor: "#3a3a3a",
-      elements: [
-        {
-          id: "contents-title",
-          type: "text",
-          content: "Contents",
-          x: 60,
-          y: 60,
-          width: 200,
-          height: 40,
-          fontSize: 32,
-          fontWeight: "bold",
-          color: "#3a3a3a",
-          fontFamily: "Poppins, Arial",
-        },
-        {
-          id: "section1",
-          type: "text",
-          content: "01. Industry Overview",
-          x: 60,
-          y: 120,
-          width: 300,
-          height: 32,
-          fontSize: 20,
-          color: "#3a3a3a",
-        },
-        {
-          id: "section2",
-          type: "text",
-          content: "02. Consumer Behavior",
-          x: 60,
-          y: 160,
-          width: 300,
-          height: 32,
-          fontSize: 20,
-          color: "#3a3a3a",
-        },
-        {
-          id: "section3",
-          type: "text",
-          content: "03. Product Trends",
-          x: 60,
-          y: 200,
-          width: 300,
-          height: 32,
-          fontSize: 20,
-          color: "#3a3a3a",
-        },
-        {
-          id: "section4",
-          type: "text",
-          content: "04. Competitive Landscape",
-          x: 60,
-          y: 240,
-          width: 300,
-          height: 32,
-          fontSize: 20,
-          color: "#3a3a3a",
-        },
-        {
-          id: "section5",
-          type: "text",
-          content: "05. Future Outlook",
-          x: 60,
-          y: 280,
-          width: 300,
-          height: 32,
-          fontSize: 20,
-          color: "#3a3a3a",
-        },
-        {
-          id: "circle1",
-          type: "shape",
-          shape: "circle",
-          x: 700,
-          y: 320,
-          width: 60,
-          height: 60,
-          color: "#f9d29d",
-          backgroundColor: "#f9d29d",
-        },
-        {
-          id: "dot1",
-          type: "shape",
-          shape: "circle",
-          x: 120,
-          y: 40,
-          width: 12,
-          height: 12,
-          color: "#fff",
-          backgroundColor: "#fff",
-        },
-      ],
-    },
-    {
-      id: 3,
-      title: "Contents",
-      backgroundColor: "#fff6e0",
-      textColor: "#2d1c0b",
-      elements: [
-        {
-          id: "contents-title",
-          type: "text",
-          content: "CONTENTS",
-          x: 120,
-          y: 40,
-          width: 600,
-          height: 80,
-          fontSize: 72,
-          fontWeight: "900",
-          color: "#2d1c0b",
-          fontFamily: "Source Han Sans, Impact, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "num1",
-          type: "text",
-          content: "01",
-          x: 140,
-          y: 140,
-          width: 80,
-          height: 50,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#f25c3a",
-          fontFamily: "Source Han Sans, Arial",
-          textAlign: "right",
-        },
-        {
-          id: "topic1",
-          type: "text",
-          content: "Why Go Digital?",
-          x: 230,
-          y: 150,
-          width: 180,
-          height: 40,
-          fontSize: 22,
-          color: "#2d1c0b",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "num2",
-          type: "text",
-          content: "02",
-          x: 140,
-          y: 200,
-          width: 80,
-          height: 50,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#f25c3a",
-          fontFamily: "Source Han Sans, Arial",
-          textAlign: "right",
-        },
-        {
-          id: "topic2",
-          type: "text",
-          content: "Core Features",
-          x: 230,
-          y: 210,
-          width: 180,
-          height: 40,
-          fontSize: 22,
-          color: "#2d1c0b",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "num3",
-          type: "text",
-          content: "03",
-          x: 140,
-          y: 260,
-          width: 80,
-          height: 50,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#f25c3a",
-          fontFamily: "Source Han Sans, Arial",
-          textAlign: "right",
-        },
-        {
-          id: "topic3",
-          type: "text",
-          content: "Tech Stack",
-          x: 230,
-          y: 270,
-          width: 180,
-          height: 40,
-          fontSize: 22,
-          color: "#2d1c0b",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "num4",
-          type: "text",
-          content: "04",
-          x: 480,
-          y: 140,
-          width: 80,
-          height: 50,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#f25c3a",
-          fontFamily: "Source Han Sans, Arial",
-          textAlign: "right",
-        },
-        {
-          id: "topic4",
-          type: "text",
-          content: "Build & Launch Plan",
-          x: 570,
-          y: 150,
-          width: 220,
-          height: 40,
-          fontSize: 22,
-          color: "#2d1c0b",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "num5",
-          type: "text",
-          content: "05",
-          x: 480,
-          y: 200,
-          width: 80,
-          height: 50,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#f25c3a",
-          fontFamily: "Source Han Sans, Arial",
-          textAlign: "right",
-        },
-        {
-          id: "topic5",
-          type: "text",
-          content: "Success Stories",
-          x: 570,
-          y: 210,
-          width: 220,
-          height: 40,
-          fontSize: 22,
-          color: "#2d1c0b",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "num6",
-          type: "text",
-          content: "06",
-          x: 480,
-          y: 260,
-          width: 80,
-          height: 50,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#f25c3a",
-          fontFamily: "Source Han Sans, Arial",
-          textAlign: "right",
-        },
-        {
-          id: "topic6",
-          type: "text",
-          content: "Next Steps",
-          x: 570,
-          y: 270,
-          width: 220,
-          height: 40,
-          fontSize: 22,
-          color: "#2d1c0b",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "star1",
-          type: "shape",
-          shape: "star",
-          x: 100,
-          y: 80,
-          width: 40,
-          height: 40,
-          color: "#f25c3a",
-          backgroundColor: "#f25c3a",
-        },
-        {
-          id: "star2",
-          type: "shape",
-          shape: "star",
-          x: 700,
-          y: 80,
-          width: 40,
-          height: 40,
-          color: "#f25c3a",
-          backgroundColor: "#f25c3a",
-        },
-        {
-          id: "star3",
-          type: "shape",
-          shape: "star",
-          x: 100,
-          y: 340,
-          width: 40,
-          height: 40,
-          color: "#f25c3a",
-          backgroundColor: "#f25c3a",
-        },
-        {
-          id: "star4",
-          type: "shape",
-          shape: "star",
-          x: 700,
-          y: 340,
-          width: 40,
-          height: 40,
-          color: "#f25c3a",
-          backgroundColor: "#f25c3a",
-        },
-      ],
-    },
-    {
-      id: 4,
-      title: "Pain Points of Manual Booking",
-      backgroundColor: "#fff6e0",
-      textColor: "#222",
-      elements: [
-        {
-          id: "main-title",
-          type: "text",
-          content: "Pain Points of Manual Booking",
-          x: 180,
-          y: 40,
-          width: 800,
-          height: 60,
-          fontSize: 44,
-          fontWeight: "bold",
-          color: "#222",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "left-desc",
-          type: "text",
-          content:
-            "Manual booking systems often result in missed orders due to human error, leading to lost revenue and dissatisfied customers.",
-          x: 80,
-          y: 140,
-          width: 340,
-          height: 60,
-          fontSize: 18,
-          color: "#222",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "missed-orders-label",
-          type: "text",
-          content: "Missed Orders",
-          x: 80,
-          y: 210,
-          width: 220,
-          height: 40,
-          fontSize: 24,
-          fontWeight: "bold",
-          color: "#fff",
-          backgroundColor: "#e74c3c",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "missed-orders-num",
-          type: "text",
-          content: "01",
-          x: 300,
-          y: 210,
-          width: 60,
-          height: 40,
-          fontSize: 32,
-          fontWeight: "bold",
-          color: "#e74c3c",
-          backgroundColor: "#fff",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-          borderRadius: 20,
-        },
-        {
-          id: "double-bookings-label",
-          type: "text",
-          content: "Double Bookings",
-          x: 80,
-          y: 260,
-          width: 220,
-          height: 40,
-          fontSize: 24,
-          fontWeight: "bold",
-          color: "#fff",
-          backgroundColor: "#e74c3c",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "double-bookings-num",
-          type: "text",
-          content: "02",
-          x: 300,
-          y: 260,
-          width: 60,
-          height: 40,
-          fontSize: 32,
-          fontWeight: "bold",
-          color: "#e74c3c",
-          backgroundColor: "#fff",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-          borderRadius: 20,
-        },
-        {
-          id: "double-bookings-desc",
-          type: "text",
-          content:
-            "Double bookings are common with manual ledgers, causing confusion and delays in delivery schedules.",
-          x: 80,
-          y: 310,
-          width: 340,
-          height: 60,
-          fontSize: 18,
-          color: "#222",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "right-desc",
-          type: "text",
-          content:
-            "Lack of real-time tracking makes it difficult to monitor delivery status, leading to poor customer satisfaction.",
-          x: 620,
-          y: 140,
-          width: 340,
-          height: 60,
-          fontSize: 18,
-          color: "#222",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "delayed-tracking-label",
-          type: "text",
-          content: "Delayed Tracking",
-          x: 620,
-          y: 210,
-          width: 220,
-          height: 40,
-          fontSize: 24,
-          fontWeight: "bold",
-          color: "#fff",
-          backgroundColor: "#e74c3c",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "delayed-tracking-num",
-          type: "text",
-          content: "03",
-          x: 840,
-          y: 210,
-          width: 60,
-          height: 40,
-          fontSize: 32,
-          fontWeight: "bold",
-          color: "#e74c3c",
-          backgroundColor: "#fff",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-          borderRadius: 20,
-        },
-        {
-          id: "bottlenecks-label",
-          type: "text",
-          content: "Operational Bottlenecks",
-          x: 620,
-          y: 260,
-          width: 220,
-          height: 40,
-          fontSize: 24,
-          fontWeight: "bold",
-          color: "#fff",
-          backgroundColor: "#e74c3c",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "bottlenecks-num",
-          type: "text",
-          content: "04",
-          x: 840,
-          y: 260,
-          width: 60,
-          height: 40,
-          fontSize: 32,
-          fontWeight: "bold",
-          color: "#e74c3c",
-          backgroundColor: "#fff",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-          borderRadius: 20,
-        },
-        {
-          id: "bottlenecks-desc",
-          type: "text",
-          content:
-            "Manual processes slow down operations, increasing costs and reducing efficiency in daily activities.",
-          x: 620,
-          y: 310,
-          width: 340,
-          height: 60,
-          fontSize: 18,
-          color: "#222",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-      ],
-    },
-    {
-      id: 5,
-      title: "Key Statistics",
-      backgroundColor: "#4facfe",
-      textColor: "#ffffff",
-      elements: [
-        {
-          id: "stats-title",
-          type: "text",
-          content: "Key Statistics",
-          x: 300,
-          y: 60,
-          width: 200,
-          height: 50,
-          fontSize: 36,
-          fontWeight: "bold",
-          color: "#ffffff",
-          fontFamily: "Poppins, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "stat1-number",
-          type: "text",
-          content: "85%",
-          x: 100,
-          y: 150,
-          width: 120,
-          height: 60,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#ffeb3b",
-          fontFamily: "Impact, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "stat1-desc",
-          type: "text",
-          content: "Increase in efficiency",
-          x: 80,
-          y: 220,
-          width: 160,
-          height: 40,
-          fontSize: 16,
-          color: "#ffffff",
-          fontFamily: "Arial",
-          textAlign: "center",
-        },
-        {
-          id: "stat2-number",
-          type: "text",
-          content: "65%",
-          x: 340,
-          y: 150,
-          width: 120,
-          height: 60,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#ffeb3b",
-          fontFamily: "Impact, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "stat2-desc",
-          type: "text",
-          content: "Reduction in errors",
-          x: 320,
-          y: 220,
-          width: 160,
-          height: 40,
-          fontSize: 16,
-          color: "#ffffff",
-          fontFamily: "Arial",
-          textAlign: "center",
-        },
-        {
-          id: "stat3-number",
-          type: "text",
-          content: "92%",
-          x: 580,
-          y: 150,
-          width: 120,
-          height: 60,
-          fontSize: 48,
-          fontWeight: "bold",
-          color: "#ffeb3b",
-          fontFamily: "Impact, Arial",
-          textAlign: "center",
-        },
-        {
-          id: "stat3-desc",
-          type: "text",
-          content: "Customer satisfaction",
-          x: 560,
-          y: 220,
-          width: 160,
-          height: 40,
-          fontSize: 16,
-          color: "#ffffff",
-          fontFamily: "Arial",
-          textAlign: "center",
-        },
-        {
-          id: "bottom-text",
-          type: "text",
-          content:
-            "Digital transformation results in measurable business improvements",
-          x: 150,
-          y: 320,
-          width: 500,
-          height: 40,
-          fontSize: 20,
-          color: "#ffffff",
-          fontFamily: "Arial",
-          textAlign: "center",
-        },
-      ],
-    },
-    {
-      id: 6,
-      title: "Today's Top Cyber Threats",
-      backgroundColor: "linear-gradient(120deg, #232526 0%, #414345 100%)",
-      textColor: "#ffd700",
-      elements: [
-        {
-          id: "quote",
-          type: "text",
-          content: "“ ....",
-          x: 40,
-          y: 30,
-          width: 80,
-          height: 40,
-          fontSize: 32,
-          color: "#ffd700",
-          fontWeight: "bold",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "main-title",
-          type: "text",
-          content: "Today's Top Cyber Threats",
-          x: 60,
-          y: 70,
-          width: 700,
-          height: 70,
-          fontSize: 48,
-          color: "#fff",
-          fontWeight: "bold",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        // Numbered circles
-        {
-          id: "circle-1",
-          type: "shape",
-          shape: "circle",
-          x: 120,
-          y: 160,
-          width: 70,
-          height: 70,
-          color: "#222",
-          backgroundColor: "#fff",
-        },
-        {
-          id: "num-1",
-          type: "text",
-          content: "01",
-          x: 140,
-          y: 180,
-          width: 30,
-          height: 30,
-          fontSize: 28,
-          color: "#ffd700",
-          fontWeight: "bold",
-          fontFamily: "Arial",
-          textAlign: "center",
-        },
-        {
-          id: "circle-2",
-          type: "shape",
-          shape: "circle",
-          x: 370,
-          y: 160,
-          width: 70,
-          height: 70,
-          color: "#222",
-          backgroundColor: "#fff",
-        },
-        {
-          id: "num-2",
-          type: "text",
-          content: "02",
-          x: 390,
-          y: 180,
-          width: 30,
-          height: 30,
-          fontSize: 28,
-          color: "#ffd700",
-          fontWeight: "bold",
-          fontFamily: "Arial",
-          textAlign: "center",
-        },
-        {
-          id: "circle-3",
-          type: "shape",
-          shape: "circle",
-          x: 620,
-          y: 160,
-          width: 70,
-          height: 70,
-          color: "#222",
-          backgroundColor: "#fff",
-        },
-        {
-          id: "num-3",
-          type: "text",
-          content: "03",
-          x: 640,
-          y: 180,
-          width: 30,
-          height: 30,
-          fontSize: 28,
-          color: "#ffd700",
-          fontWeight: "bold",
-          fontFamily: "Arial",
-          textAlign: "center",
-        },
-        // Threat 1
-        {
-          id: "threat-1-title",
-          type: "text",
-          content: "Ransomware-as-a-Service",
-          x: 60,
-          y: 250,
-          width: 260,
-          height: 40,
-          fontSize: 24,
-          color: "#ffd700",
-          fontWeight: "bold",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "threat-1-desc",
-          type: "text",
-          content:
-            "Ransomware-as-a-Service (RaaS) has democratized cybercrime, allowing even non-technical attackers to launch sophisticated ransomware attacks. This model provides attackers with pre-built tools and infrastructure, significantly increasing the frequency and impact of ransomware incidents.",
-          x: 60,
-          y: 290,
-          width: 260,
-          height: 120,
-          fontSize: 16,
-          color: "#fff",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        // Threat 2
-        {
-          id: "threat-2-title",
-          type: "text",
-          content: "AI-Powered Phishing",
-          x: 320,
-          y: 250,
-          width: 260,
-          height: 40,
-          fontSize: 24,
-          color: "#ffd700",
-          fontWeight: "bold",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "threat-2-desc",
-          type: "text",
-          content:
-            "AI-powered phishing attacks use machine learning to create highly personalized and convincing phishing emails. These attacks can bypass traditional security measures by adapting to user behavior and generating content that is almost indistinguishable from legitimate communication.",
-          x: 320,
-          y: 290,
-          width: 260,
-          height: 120,
-          fontSize: 16,
-          color: "#fff",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        // Threat 3
-        {
-          id: "threat-3-title",
-          type: "text",
-          content: "Supply Chain Attacks",
-          x: 580,
-          y: 250,
-          width: 260,
-          height: 40,
-          fontSize: 24,
-          color: "#ffd700",
-          fontWeight: "bold",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-        {
-          id: "threat-3-desc",
-          type: "text",
-          content:
-            "Supply chain attacks target the weakest links in an organization's supply chain, often compromising third-party vendors. These attacks can lead to widespread breaches, as attackers gain access to multiple organizations through a single compromised vendor.",
-          x: 580,
-          y: 290,
-          width: 260,
-          height: 120,
-          fontSize: 16,
-          color: "#fff",
-          fontFamily: "Arial",
-          textAlign: "left",
-        },
-      ],
-    },
-  ]);
+  const [slides, setSlides] = useState(data);
   const [isAutoProgressing, setIsAutoProgressing] = useState(false);
   const [slideViewTime, setSlideViewTime] = useState(3000); // default 3 seconds per slide
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -1752,6 +914,7 @@ const CreativeSlides = () => {
     const idx = newSlides[currentSlide].elements.findIndex(
       (el) => el.id === updatedEl.id
     );
+    console.log('Updating element', updatedEl, 'at index', idx);
     if (idx !== -1) {
       newSlides[currentSlide].elements[idx] = updatedEl;
       setSlides(newSlides);
@@ -1863,238 +1026,137 @@ const CreativeSlides = () => {
   ];
 
   return (
-    <Box sx={{ display: "flex", height: "100vh", background: "#f5f5f5" }}>
+    <div style={{ display: "flex", height: "100vh", background: "#f5f5f5" }}>
       {/* Left Sidebar Drawer */}
-      <Drawer
-        variant="permanent"
-        anchor="left"
-        sx={{
+      <div
+        style={{
           width: 160,
           flexShrink: 0,
-          "& .MuiDrawer-paper": {
-            width: 160,
-            boxSizing: "border-box",
-            background: "#222",
-            color: "#fff",
-            p: 2,
-          },
+          background: "#222",
+          color: "#fff",
+          padding: "16px",
+          boxSizing: "border-box",
         }}
       >
-        <Box sx={{ mt: 2 }}>
-          <Typography
-            variant="h6"
-            sx={{ mb: 2, textAlign: "center", color: "#fff" }}
-          >
-            Slides
-          </Typography>
+        <div style={{ marginBottom: "16px", textAlign: "center", color: "#fff", fontSize: "1.25rem" }}>
+          Slides
+        </div>
 
-          {/* Animation Controls */}
-          {/* <Box sx={{ mb: 3, p: 1, border: "1px solid #444", borderRadius: 1 }}>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={isAutoAnimating}
-                  onChange={(e) => setIsAutoAnimating(e.target.checked)}
-                  size="small"
-                />
-              }
-              label={<Typography variant="caption">Auto Build</Typography>}
-              sx={{ color: "#fff", mb: 1 }}
+        {/* Animation Controls */}
+        {/* <div style={{ marginBottom: "24px", padding: "8px", border: "1px solid #444", borderRadius: "4px" }}>
+          <label style={{ color: "#fff", marginBottom: "8px", display: "block", fontSize: "0.875rem" }}>
+            Auto Build
+            <input
+              type="checkbox"
+              checked={isAutoAnimating}
+              onChange={(e) => setIsAutoAnimating(e.target.checked)}
+              style={{ marginLeft: "8px" }}
             />
+          </label>
 
-            <Button
-              variant="contained"
-              size="small"
-              startIcon={isPlaying ? <PauseIcon /> : <PlayIcon />}
-              onClick={() => setIsAutoAnimating(true)}
-              disabled={isPlaying}
-              sx={{ width: "100%", mb: 1 }}
-            >
-              {isPlaying ? "Building..." : "Build Slide"}
-            </Button>
-
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={playAllSlides}
-              disabled={isPlaying}
-              sx={{ width: "100%", color: "#fff", borderColor: "#fff" }}
-            >
-              Play All
-            </Button>
-          </Box> */}
-
-          <ReactSortable
-            list={slides}
-            setList={setSlides}
-            animation={200}
-            delayOnTouchStart={true}
-            delay={2}
+          <button
+            onClick={() => setIsAutoAnimating(true)}
+            disabled={isPlaying}
+            style={{
+              width: "100%",
+              padding: "8px",
+              borderRadius: "4px",
+              border: "none",
+              background: isPlaying ? "#ccc" : "#1976d2",
+              color: "#fff",
+              cursor: isPlaying ? "not-allowed" : "pointer",
+              marginBottom: "8px",
+            }}
           >
-            {slides.map((slide, idx) => (
-              <Box key={slide.id}>
-                <SlideThumbnail
-                  slide={slide}
-                  selected={currentSlide === idx}
-                  onClick={() => setCurrentSlide(idx)}
-                  isAnimating={isPlaying && currentSlide === idx}
-                />
-                {/* <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, mb: 1 }}>
-                <Tooltip title="Move Up"><span><IconButton size="small" disabled={idx === 0} onClick={() => moveSlide(idx, 'up')}><ArrowUpwardIcon sx={{ color: '#fff' }} /></IconButton></span></Tooltip>
-                <Tooltip title="Move Down"><span><IconButton size="small" disabled={idx === slides.length - 1} onClick={() => moveSlide(idx, 'down')}><ArrowDownwardIcon sx={{ color: '#fff' }} /></IconButton></span></Tooltip>
-                <Tooltip title="Delete"><span><IconButton size="small" disabled={slides.length === 1} onClick={() => deleteSlide(idx)}><DeleteIcon sx={{ color: '#fff' }} /></IconButton></span></Tooltip>
-              </Box> */}
-                {/* <Divider sx={{ bgcolor: '#444', my: 1 }} /> */}
-              </Box>
-            ))}
-          </ReactSortable>
-          <Fab
-            color="primary"
-            size="small"
-            sx={{ mt: 2, mx: "auto", display: "block" }}
-            onClick={addSlide}
-          >
-            <AddIcon />
-          </Fab>
-        </Box>
-      </Drawer>
+            {isPlaying ? "Building..." : "Build Slide"}
+          </button>
 
-      {/* Main Editing Area */}
-      {/* <Box
-          sx={{
+          <button
+            onClick={playAllSlides}
+            disabled={isPlaying}
+            style={{
+              width: "100%",
+              padding: "8px",
+              borderRadius: "4px",
+              border: "none",
+              background: "transparent",
+              color: "#fff",
+              cursor: "pointer",
+              borderColor: "#fff",
+              borderWidth: "1px",
+              borderStyle: "solid",
+            }}
+          >
+            Play All
+          </button>
+        </div> */}
+
+        <ReactSortable
+          list={slides}
+          setList={setSlides}
+          animation={200}
+          delayOnTouchStart={true}
+          delay={2}
+        >
+          {slides.map((slide, idx) => (
+            <div key={slide.id}>
+              <SlideThumbnail
+                slide={slide}
+                selected={currentSlide === idx}
+                onClick={() => setCurrentSlide(idx)}
+                isAnimating={isPlaying && currentSlide === idx}
+              />
+              {/* <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginBottom: '16px' }}>
+                <button disabled={idx === 0} onClick={() => moveSlide(idx, 'up')} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                  <ArrowUpwardIcon sx={{ color: '#fff' }} />
+                </button>
+                <button disabled={idx === slides.length - 1} onClick={() => moveSlide(idx, 'down')} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                  <ArrowDownwardIcon sx={{ color: '#fff' }} />
+                </button>
+                <button disabled={slides.length === 1} onClick={() => deleteSlide(idx)} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                  <DeleteIcon sx={{ color: '#fff' }} />
+                </button>
+              </div> */}
+              {/* <hr style={{ backgroundColor: '#444', height: '1px', border: 'none', margin: '8px 0' }} /> */}
+            </div>
+          ))}
+        </ReactSortable>
+        <button
+          onClick={addSlide}
+          style={{
+            marginTop: "16px",
+            width: "100%",
+            padding: "8px",
+            borderRadius: "4px",
+            border: "none",
+            background: "#1976d2",
+            color: "#fff",
+            cursor: "pointer",
             display: "flex",
-            gap: 2,
-            mb: 2,
-            flexWrap: "wrap",
+            alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <Button
-            variant="contained"
-            startIcon={<TextIcon />}
-            onClick={addTextElement}
-          >
-            Add Text
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<DownloadIcon />}
-            onClick={generatePowerPoint}
-            color="success"
-          >
-            Export PPTX
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<ImageIcon />}
-            onClick={addImageElement}
-          >
-            Add Image
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<ShapeIcon />}
-            onClick={() => addShapeElement("circle")}
-          >
-            Add Circle
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<ShapeIcon />}
-            onClick={() => addShapeElement("square")}
-          >
-            Add Square
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<StarIcon />}
-            onClick={() => addIconElement("star")}
-          >
-            Add Star Icon
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<InsertPhotoIcon />}
-            onClick={() => addIconElement("photo")}
-          >
-            Add Photo Icon
-          </Button>
-        </Box> */}
+          <AddIcon />
+        </button>
+      </div>
 
-      <Box
-        sx={{
+      {/* Main Editing Area */}
+
+      <div
+        style={{
           flexGrow: 1,
-          p: 4,
+          padding: "32px",
           display: "flex",
           justifyContent: "center",
           flexDirection: "column",
           alignItems: "center",
-          gap: 2,
+          gap: "16px",
           position: "relative", // Add relative positioning to the container
         }}
       >
-        {/* <Box
-          sx={{
-            display: "flex",
-            gap: 2,
-            mb: 2,
-            flexWrap: "wrap",
-            justifyContent: "center",
-          }}
-        >
-          <Button
-            variant="contained"
-            startIcon={<TextIcon />}
-            onClick={addTextElement}
-          >
-            Add Text
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<DownloadIcon />}
-            onClick={generatePowerPoint}
-            color="success"
-          >
-            Export PPTX
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<ImageIcon />}
-            onClick={addImageElement}
-          >
-            Add Image
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<ShapeIcon />}
-            onClick={() => addShapeElement("circle")}
-          >
-            Add Circle
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<ShapeIcon />}
-            onClick={() => addShapeElement("square")}
-          >
-            Add Square
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<StarIcon />}
-            onClick={() => addIconElement("star")}
-          >
-            Add Star Icon
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<InsertPhotoIcon />}
-            onClick={() => addIconElement("photo")}
-          >
-            Add Photo Icon
-          </Button>
-        </Box> */}
 
-        <Box sx={{ position: "relative", mb: 1 }}>
+        <div style={{ position: "relative", marginBottom: "16px" }}>
           <input
             type="file"
             accept="image/*"
@@ -2110,8 +1172,8 @@ const CreativeSlides = () => {
             visibleElements={visibleElements}
             isAnimating={isPlaying}
           />
-          <Box
-            sx={{
+          <div
+            style={{
               position: "absolute",
               alignItems: "center",
               bottom: -30,
@@ -2119,29 +1181,27 @@ const CreativeSlides = () => {
               transform: "translateX(-50%)",
               display: "flex",
               gap: "20px",
-              py: 1,
-              px: 1,
-              bgcolor: "rgba(240, 240, 240, 0.55)", // more transparent
+              padding: "8px 16px",
+              background: "rgba(240, 240, 240, 0.55)", // more transparent
               backdropFilter: "blur(25px) saturate(120%)",
               WebkitBackdropFilter: "blur(25px) saturate(120%)",
-              borderRadius: 2,
+              borderRadius: "8px",
               boxShadow: "0 4px 20px rgba(0, 0, 0, 0.15)",
               zIndex: 10,
             }}
           >
             {editorBox.map((btn, idx) => (
-              <Box
+              <div
                 key={idx}
                 onClick={btn.function}
-                sx={{
+                style={{
                   position: "relative",
-                  px: 1,
-                  py: 1,
+                  padding: "8px",
                   display: "flex",
-                  gap: 5,
+                  gap: "8px",
                   cursor: "pointer",
-                  bgcolor: activeEditorBtn === idx ? "#111" : "transparent",
-                  borderRadius: 1,
+                  background: activeEditorBtn === idx ? "#111" : "transparent",
+                  borderRadius: "4px",
                   transition: "background 0.2s",
                   color: activeEditorBtn === idx ? "#fff" : "inherit",
                   "& svg": {
@@ -2157,37 +1217,36 @@ const CreativeSlides = () => {
                   },
                 }}
               >
-                <Box sx={{ display: "flex", alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center" }}>
                   {btn.icon}
                   {btn.arrowDown && <KeyboardArrowDownOutlinedIcon />}
-                </Box>
-                <Box
+                </div>
+                <div
                   className="tooltip-arrow"
-                  sx={{
+                  style={{
                     width: 10,
                     height: 10,
                     transform: "translateX(-50%) rotate(45deg)",
                     position: "absolute",
                     bottom: -9,
                     left: "50%",
-                    bgcolor: "black",
+                    background: "black",
                     opacity: 0,
                     visibility: "hidden",
                     transition: "opacity 0.1s ease, visibility 0.1s ease",
                   }}
                 />
-                <Typography
+                <div
                   className="tooltip"
-                  sx={{
+                  style={{
                     position: "absolute",
                     bottom: -30,
                     left: "50%",
                     transform: "translateX(-50%)",
-                    bgcolor: "black",
+                    background: "black",
                     color: "white",
-                    px: 1,
-                    py: 0.5,
-                    borderRadius: 1,
+                    padding: "4px 8px",
+                    borderRadius: "4px",
                     fontSize: "0.75rem",
                     whiteSpace: "nowrap",
                     opacity: 0,
@@ -2197,55 +1256,11 @@ const CreativeSlides = () => {
                   }}
                 >
                   {btn.hoverText}
-                </Typography>
-              </Box>
+                </div>
+              </div>
             ))}
-          </Box>
-        </Box>
-
-        {/* <Box
-          sx={{
-            display: "flex",
-            gap: 2,
-            mb: 2,
-            flexWrap: "wrap",
-            justifyContent: "center",
-          }} 
-         > 
-         <Chip
-            label={`Slide ${currentSlide + 1} of ${slides.length}`}
-            color={isAutoProgressing ? "primary" : "default"}
-          />
-          {isAutoProgressing && (
-            <Chip label="Auto-Playing" color="success" size="small" />
-          )}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Typography variant="caption">Animation Speed:</Typography>
-            <Slider
-              value={animationSpeed}
-              min={10}
-              max={2000}
-              step={100}
-              onChange={(_, v) => setAnimationSpeed(v)}
-              valueLabelDisplay="auto"
-              sx={{ width: 120 }}
-              valueLabelFormat={(value) => `${value}ms`}
-            />
-          </Box>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Typography variant="caption">View Time:</Typography>
-            <Slider
-              value={slideViewTime}
-              min={1000}
-              max={5000}
-              step={500}
-              onChange={(_, v) => setSlideViewTime(v)}
-              valueLabelDisplay="auto"
-              sx={{ width: 120 }}
-              valueLabelFormat={(value) => `${value / 1000}s`}
-            />
-          </Box>
-        </Box> */}
+          </div>
+        </div>
 
         <AnimatePresence>
           <FloatingToolbar
@@ -2267,8 +1282,8 @@ const CreativeSlides = () => {
             onUpdate={updateElement}
           />
         </AnimatePresence>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };
 
